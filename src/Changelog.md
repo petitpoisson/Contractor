@@ -1,5 +1,9 @@
 Contractor - CHANGELOG
 
+1.1.2
+- Finished implementing hooks for plugins (for invoices and contracts)
+- More serious bug squashing (frontend and backend)
+
 1.1.1
 - Further plugin enabling (in parallel with plugins development)
 

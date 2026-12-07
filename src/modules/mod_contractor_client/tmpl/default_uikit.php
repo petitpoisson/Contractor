@@ -100,11 +100,20 @@ if ($ctMsgText === 'COM_CONTRACTOR_CTMSGTXTDEF') {
                             <?php if (!empty($contract->lines)): ?>
                                 <ul class="uk-list uk-list-divider uk-margin-remove-top uk-margin-remove-bottom">
                                     <?php foreach ($contract->lines as $line): ?>
-                                        <li class="uk-flex uk-flex-between uk-flex-middle custom-uikit-padding-lines">
-                                            <span class="uk-text-muted"><?php echo htmlspecialchars($line->description, ENT_QUOTES, 'UTF-8'); ?></span>
-                                            <span class="uk-text-bold uk-text-emphasis"><?php echo number_format($line->price / 100, 2, ',', ' '); ?> €</span> 
-                                        </li>
-                                    <?php endforeach; ?>
+                                    <li class="uk-flex uk-flex-between uk-flex-middle custom-uikit-padding-lines">
+                                        <span class="uk-text-muted">
+                                            <?php 
+                                                $safeDesc = htmlspecialchars($line->description, ENT_QUOTES, 'UTF-8');
+                                                echo str_replace(
+                                                    ['&lt;small&gt;', '&lt;/small&gt;', '&lt;strong&gt;', '&lt;/strong&gt;', '&lt;em&gt;', '&lt;/em&gt;', '&lt;br&gt;', '&lt;br /&gt;'],
+                                                    ['<small>', '</small>', '<strong>', '</strong>', '<em>', '</em>', '<br>', '<br />'],
+                                                    $safeDesc
+                                                ); 
+                                            ?>
+                                        </span>
+                                        <span class="uk-text-bold uk-text-emphasis"><?php echo number_format($line->price / 100, 2, ',', ' '); ?> €</span> 
+                                    </li>
+                                <?php endforeach; ?>
                                 </ul>
                             <?php else: ?>
                                 <div class="custom-uikit-padding-lines">

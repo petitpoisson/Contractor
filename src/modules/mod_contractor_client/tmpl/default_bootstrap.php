@@ -13,6 +13,7 @@
 \defined('_JEXEC') or die;
 
 use Joomla\CMS\Language\Text;
+use XavierSpirlet\Component\Contractor\Administrator\Helper\ContractorHelper;
 
 // Warning logic for dates
 $warnDays = isset($config['warn_days']) ? (int) $config['warn_days'] : 30;
@@ -104,10 +105,18 @@ if ($ctMsgText === 'COM_CONTRACTOR_CTMSGTXTDEF') {
                             <div class="accordion-body p-0">
                                 
                                 <?php if (!empty($contract->lines)): ?>
-                                    <ul class="list-group list-group-flush">
                                         <?php foreach ($contract->lines as $line): ?>
                                             <li class="list-group-item d-flex justify-content-between align-items-center rounded-0 border-light py-1">
-                                                <span class="text-secondary"><?php echo htmlspecialchars($line->description, ENT_QUOTES, 'UTF-8'); ?></span>
+                                                <span class="text-secondary">
+                                                    <?php 
+                                                        $safeDesc = htmlspecialchars($line->description, ENT_QUOTES, 'UTF-8');
+                                                        echo str_replace(
+                                                            ['&lt;small&gt;', '&lt;/small&gt;', '&lt;strong&gt;', '&lt;/strong&gt;', '&lt;em&gt;', '&lt;/em&gt;', '&lt;br&gt;', '&lt;br /&gt;'],
+                                                            ['<small>', '</small>', '<strong>', '</strong>', '<em>', '</em>', '<br>', '<br />'],
+                                                            $safeDesc
+                                                        );
+                                                    ?>
+                                                </span>
                                                 <span class="fw-bold text-dark"><?php echo number_format($line->price / 100, 2, ',', ' '); ?> €</span> 
                                             </li>
                                         <?php endforeach; ?>
