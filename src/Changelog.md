@@ -1,5 +1,8 @@
 Contractor - CHANGELOG
 
+1.1.3
+- Fixed empty parentheses in contract list when company name is empty
+
 1.1.2
 - Finished implementing hooks for plugins (for invoices and contracts)
 - More serious bug squashing (frontend and backend)

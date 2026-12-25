@@ -158,7 +158,10 @@ document.addEventListener('DOMContentLoaded', function() {
                             <?php echo $this->escape($item->name)." <small>[".$item->nblines."]</small>"; ?>
                         </a>
                         <?php if ($item->client_id) : ?>
-                            <br><small class="text-muted"><?php echo $this->escape($item->client_name). " (".$this->escape($item->client_company).")"; ?></small>
+                            <br><small class="text-muted">
+                                <?php echo $this->escape($item->client_name); 
+                                if(!empty($item->client_company)) echo(" (".$this->escape($item->client_company).")"); ?>
+                                </small>
                         <?php endif; ?>
                     </td>
                     <td class="text-end">
