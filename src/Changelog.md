@@ -1,5 +1,11 @@
 Contractor - CHANGELOG
 
+1.1.4
+- Frontend module updated to reflect change of looks in the frontend page
+- Enhanced spam score on the reminder e-mails (plain text alt body and a bit of html tweaking)
+- Deprecated Factory::getMailer() for Joomla 6 compatibility
+- Fixed minor issues with reminder e-mails
+
 1.1.3
 - Fixed empty parentheses in contract list when company name is empty
 - Added hooks for compatibility with Contractor Cabai plugin v1.1

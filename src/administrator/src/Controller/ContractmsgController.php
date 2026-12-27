@@ -14,6 +14,7 @@ namespace XavierSpirlet\Component\Contractor\Administrator\Controller;
 \defined('_JEXEC') or die;
 
 use Joomla\CMS\MVC\Controller\BaseController;
+use Joomla\CMS\Mail\MailerFactoryInterface;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Language\Text;
@@ -29,7 +30,7 @@ class ContractmsgController extends BaseController
     {
         $this->checkToken();
         $app    = Factory::getApplication();
-        $return = $app->getInput()->getString('return', 'contracts');
+        $return = $app->getInput()->getCmd('return', 'contracts');
         $id     = $app->getInput()->getInt('id', 0);
 
         if ($return === 'contract' && $id > 0) {
@@ -112,7 +113,7 @@ class ContractmsgController extends BaseController
         $engine = (int) ($config['mailengine'] ?? 0);
 
         try {
-            $mailer = Factory::getMailer();
+            $mailer = Factory::getContainer()->get(MailerFactoryInterface::class)->createMailer();
 
             if ($engine === 1) {
                 $mailer->isMail(); 
@@ -163,7 +164,15 @@ class ContractmsgController extends BaseController
             '</body>
             </html>';
             
-            $mailer->setBody($mailSource); 
+            $mailer->setBody($htmlBody);
+
+            // Generate a plain-text alternative part (multipart/alternative)
+            $plainText = preg_replace('/<\/(p|div|tr|h[1-6]|li)>/i', "\n", $mailSource);
+            $plainText = preg_replace('/<br\s*\/?>/i', "\n", $plainText);
+            $plainText = preg_replace('/<\/t[dh]>/i', "\t", $plainText);
+            $plainText = html_entity_decode(strip_tags($plainText), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            $plainText = preg_replace("/\n{3,}/", "\n\n", trim($plainText));
+            $mailer->AltBody = $plainText;
 
             $result = $mailer->Send();
 
@@ -172,7 +181,7 @@ class ContractmsgController extends BaseController
             }
 
             if ($isTest) {
-                $app->enqueueMessage("Message de test envoyé avec succès à {$mailTo}.", 'success');
+                $app->enqueueMessage(Text::sprintf('COM_CONTRACTOR_MSG_OK', htmlspecialchars($mailTo, ENT_QUOTES, 'UTF-8')), 'success');
             } else {
                 $logMsg = Text::sprintf('COM_CONTRACTOR_LOG_MSG_SENT', $mailTo);
                 ContractorHelper::writeLog($clientId, 0, $logMsg);
