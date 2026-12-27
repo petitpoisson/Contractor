@@ -1,6 +1,6 @@
 Contractor - CHANGELOG
 
-1.1.4
+1.1.5
 - Frontend module updated to reflect change of looks in the frontend page
 - Enhanced spam score on the reminder e-mails (plain text alt body and a bit of html tweaking)
 - Deprecated Factory::getMailer() for Joomla 6 compatibility
