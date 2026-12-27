@@ -138,6 +138,68 @@ if (!empty($this->item->contracts)) {
                 <span class="icon-exclamation-triangle"></span> <?php echo Text::_('COM_CONTRACTOR_INVOICE_SAVE_CLIENT_FIRST'); ?>
             </div>
         <?php else: ?>
+            <div class="card mb-3 border-2 border-primary shadow-sm" id="invoiceAddCard">
+                <div class="card-header bg-primary text-white fw-bold py-2 px-3">
+                    <?php echo Text::_('COM_CONTRACTOR_INVOICE_ADD'); ?>
+                </div>
+                <div class="card-body p-3">
+                    <div class="row g-3 align-items-start">
+                        <div class="col-md-2">
+                            <label for="newInvDate" class="form-label form-label-sm mb-1"><?php echo Text::_('COM_CONTRACTOR_INVOICE_DATE'); ?></label>
+                            <input type="date" id="newInvDate" class="form-control form-control-sm" value="<?php echo Factory::getDate()->format('Y-m-d'); ?>">
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="newInvRef" class="form-label form-label-sm mb-1"><?php echo Text::_('COM_CONTRACTOR_INVOICE_REF'); ?></label>
+                            <input type="text" id="newInvRef" class="form-control form-control-sm" placeholder="<?php echo Text::_('COM_CONTRACTOR_INVOICE_REF_PH'); ?>">
+                        </div>
+
+                        <div class="col-md-5">
+                            <label class="form-label form-label-sm mb-1"><?php echo Text::_('COM_CONTRACTOR_INVOICE_DATA'); ?></label>
+                            <div class="d-flex flex-column gap-2" id="invoiceInputContainer">
+                                <div class="input-group input-group-sm transition-height overflow-hidden" id="newInvLinkWrapper">
+                                    <span class="fw-bold pe-2 fs-4 text-dark"><?php echo Text::_('COM_CONTRACTOR_INVOICE_DATALINK'); ?></span>
+                                    <input type="url" id="newInvLink" class="form-control" placeholder="https://..." oninput="toggleInvoiceInputs('link')">
+                                    <button type="button" class="btn btn-outline-secondary" onclick="testPdfLink(this, 'newInvLink')">
+                                        <?php echo Text::_('COM_CONTRACTOR_INVOICE_TEST_LINK'); ?>
+                                    </button>
+                                </div>
+
+                                <div class="input-group input-group-sm transition-height overflow-hidden" id="newInvFileWrapper">
+                                    <span class="fw-bold pe-2 fs-4 text-dark"><?php echo Text::_('COM_CONTRACTOR_INVOICE_DATAPDF'); ?></span>
+                                    <input type="file" id="newInvFile" accept="application/pdf" class="form-control" onchange="toggleInvoiceInputs('file')">
+                                </div>
+
+<?php
+    // HOOK : add other invoice methods
+    PluginHelper::importPlugin('contractor');
+    $event = new Event('onContractorRenderInvoiceInputs', [
+        'clientId' => $clientId,
+        'html'     => []
+    ]);
+    $dispatcher = Factory::getApplication()->getDispatcher();
+    $event = $dispatcher->dispatch('onContractorRenderInvoiceInputs', $event);
+    echo implode("\n", $event->getArgument('html', []));
+?>
+                            </div>
+                            <small id="newInvMimeResult" class="mime-result text-muted mt-1 d-block"></small>
+                        </div>
+
+                        <div class="col-md-2 text-md-center">
+                            <label class="form-label form-label-sm mb-1 d-block"><?php echo Text::_('COM_CONTRACTOR_GLOBAL_ACTIONS'); ?></label>
+                            <div class="d-flex gap-1 justify-content-md-center">
+                                <button type="button" class="btn btn-sm btn-success" onclick="addInvoiceAjax()" title="<?php echo Text::_('COM_CONTRACTOR_INVOICE_ADD'); ?>">
+                                    <span class="icon-plus" aria-hidden="true"></span>
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="resetNewInvoice()" title="<?php echo Text::_('COM_CONTRACTOR_INVOICE_RESET'); ?>">
+                                    <span class="icon-undo" aria-hidden="true"></span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <div class="table-responsive">
                 <table class="table table-striped align-middle" id="invoicesTable">
                     <thead>
@@ -150,57 +212,19 @@ if (!empty($this->item->contracts)) {
                         </tr>
                     </thead>
                     <tbody id="invoicesBody">
-                        <tr class="table-info align-top" id="invoiceAddRow">
-                            <td class="text-muted">-</td>
-                            <td>
-                                <input type="date" id="newInvDate" class="form-control form-control-sm" value="<?php echo Factory::getDate()->format('Y-m-d'); ?>">
-                            </td>
-                            <td>
-                                <input type="text" id="newInvRef" class="form-control form-control-sm" placeholder="<?php echo Text::_('COM_CONTRACTOR_INVOICE_REF_PH'); ?>">
-                            </td>
-                            <td>
-                                <div class="d-flex flex-column gap-2" id="invoiceInputContainer">
-                                    <div class="input-group input-group-sm transition-height overflow-hidden" id="newInvLinkWrapper">
-                                        <span class="fw-bold pe-2 fs-4 text-dark"><?php echo Text::_('COM_CONTRACTOR_INVOICE_DATALINK'); ?></span>
-                                        <input type="url" id="newInvLink" class="form-control" placeholder="https://..." oninput="toggleInvoiceInputs('link')">
-                                        <button type="button" class="btn btn-outline-secondary" onclick="testPdfLink(this, 'newInvLink')">
-                                            <?php echo Text::_('COM_CONTRACTOR_INVOICE_TEST_LINK'); ?>
-                                        </button>
-                                    </div>
-                                                                        
-                                    <div class="input-group input-group-sm transition-height overflow-hidden" id="newInvFileWrapper">
-                                        <span class="fw-bold pe-2 fs-4 text-dark"><?php echo Text::_('COM_CONTRACTOR_INVOICE_DATAPDF'); ?></span>
-                                        <input type="file" id="newInvFile" accept="application/pdf" class="form-control" onchange="toggleInvoiceInputs('file')">
-                                    </div>
-
-<?php
-    // HOOK : add other invoice methods
-    PluginHelper::importPlugin('contractor');
-        $event = new Event('onContractorRenderInvoiceInputs', [
-        'clientId' => $clientId,
-        'html'     => [] 
-    ]);
-    $dispatcher = Factory::getApplication()->getDispatcher();
-    $event = $dispatcher->dispatch('onContractorRenderInvoiceInputs', $event);
-    echo implode("\n", $event->getArgument('html', []));
-?>
-                                </div>
-                                <small id="newInvMimeResult" class="mime-result text-muted mt-1 d-block"></small>
-                            </td>
-                            <td class="text-center">
-                                <div class="d-flex gap-1 justify-content-center">
-                                    <button type="button" class="btn btn-sm btn-success" onclick="addInvoiceAjax()" title="<?php echo Text::_('COM_CONTRACTOR_INVOICE_ADD'); ?>">
-                                        <span class="icon-plus" aria-hidden="true"></span>
-                                    </button>
-                                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="resetNewInvoice()" title="<?php echo Text::_('COM_CONTRACTOR_INVOICE_RESET'); ?>">
-                                        <span class="icon-undo" aria-hidden="true"></span>
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
                     </tbody>
                 </table>
             </div>
+<?php
+    // HOOK: render additional content at the bottom of the invoices tab
+    PluginHelper::importPlugin('contractor');
+        $footerEvent = new Event('onContractorRenderInvoicesFooter', [
+        'clientId' => $clientId,
+        'html'     => []
+    ]);
+    $footerEvent = Factory::getApplication()->getDispatcher()->dispatch('onContractorRenderInvoicesFooter', $footerEvent);
+    echo implode("\n", $footerEvent->getArgument('html', []));
+?>
         <?php endif; ?>
     <?php echo HTMLHelper::_('uitab.endTab'); ?>
 
@@ -396,8 +420,9 @@ if (!empty($this->item->contracts)) {
                 </button>
             </td>
         `;
-        const addRow = document.getElementById('invoiceAddRow');
-        tbody.insertBefore(tr, addRow.nextSibling);
+        //const addRow = document.getElementById('invoiceAddRow');
+        //tbody.insertBefore(tr, addRow.nextSibling);
+        tbody.prepend(tr);
     }
 
     function renderInitialInvoices() {
@@ -575,39 +600,43 @@ if (!empty($this->item->contracts)) {
         });
     });
 
-    document.getElementById('invoicesBody').addEventListener('focusin', function(e) {
-        if (e.target.classList.contains('inv-inline-edit')) {
-            e.target.dataset.original = e.target.value;
-        }
-    });
+    const invoicesBody = document.getElementById('invoicesBody');
 
-    document.getElementById('invoicesBody').addEventListener('keydown', function(e) {
-        if (e.target.classList.contains('inv-inline-edit')) {
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                e.target.blur(); 
-            } else if (e.key === 'Escape') {
-                e.target.value = e.target.dataset.original;
-                e.target.blur();
+    if (invoicesBody) {
+        invoicesBody.addEventListener('focusin', function(e) {
+            if (e.target.classList.contains('inv-inline-edit')) {
+                e.target.dataset.original = e.target.value;
             }
-        }
-    });
+        });
 
-    document.getElementById('invoicesBody').addEventListener('change', function(e) {
-        const target = e.target;
-        if (target.classList.contains('inv-inline-edit')) {
-            const id = target.dataset.id;
-            const field = target.dataset.field;
-            const value = target.value;
-            const original = target.dataset.original;
-
-            if (value.trim() !== '' && value !== original) {
-                saveInvoiceFieldAjax(id, field, value, target, original);
-            } else {
-                target.value = original; 
+        invoicesBody.addEventListener('keydown', function(e) {
+            if (e.target.classList.contains('inv-inline-edit')) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    e.target.blur(); 
+                } else if (e.key === 'Escape') {
+                    e.target.value = e.target.dataset.original;
+                    e.target.blur();
+                }
             }
-        }
-    });
+        });
+
+        invoicesBody.addEventListener('change', function(e) {
+            const target = e.target;
+            if (target.classList.contains('inv-inline-edit')) {
+                const id = target.dataset.id;
+                const field = target.dataset.field;
+                const value = target.value;
+                const original = target.dataset.original;
+
+                if (value.trim() !== '' && value !== original) {
+                    saveInvoiceFieldAjax(id, field, value, target, original);
+                } else {
+                    target.value = original; 
+                }
+            }
+        });
+    }
 
     async function saveInvoiceFieldAjax(id, field, value, inputElement, originalValue) {
         const formData = new FormData();
@@ -650,13 +679,13 @@ if (!empty($this->item->contracts)) {
     const formElement = document.getElementById('client-form');
     
     formElement.addEventListener('input', function(e) {
-        if (!e.target.closest('#invoicesTable')) {
+        if (!e.target.closest('#invoicesTable') && !e.target.closest('#invoiceAddCard')) {
             isFormDirty = true;
         }
     });
     
     formElement.addEventListener('change', function(e) {
-        if (!e.target.closest('#invoicesTable')) {
+        if (!e.target.closest('#invoicesTable') && !e.target.closest('#invoiceAddCard')) {
             isFormDirty = true;
         }
     });

@@ -124,7 +124,7 @@ class ContractModel extends AdminModel
                 $data->date_start = \Joomla\CMS\Factory::getDate()->format('Y-m-d');
                 
                 // Pre-fill client_id if passed in the URL request
-                $reqClientId = $app->input->getInt('client_id', 0);
+                $reqClientId = $app->getInput()->getInt('client_id', 0);
                 if ($reqClientId > 0) {
                     $data->client_id = $reqClientId;
                 }

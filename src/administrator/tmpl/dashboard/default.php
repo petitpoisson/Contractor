@@ -30,7 +30,7 @@ $version = $this->config['version'] ?? '1.0.0 (Unknown)';
                 echo Text::_('COM_CONTRACTOR_VERSION')." ".$this->escape($version); 
                 if (!empty($this->plugins)) {
                     foreach ($this->plugins as $plugin) {
-                        echo "<br />\n<span class=\"fas fa-puzzle-piece\"></span> Plugin : ".$this->escape($plugin->name)." - ".$this->escape($plugin->version); 
+                        echo "<br />\n<span class=\"fas fa-puzzle-piece\"></span>&nbsp;".$this->escape($plugin->name)." - plugin version ".$this->escape($plugin->version); 
                     }
                 } ?>
             </p>

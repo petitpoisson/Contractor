@@ -2,6 +2,10 @@ Contractor - CHANGELOG
 
 1.1.3
 - Fixed empty parentheses in contract list when company name is empty
+- Added hooks for compatibility with Contractor Cabai plugin v1.1
+- Fixed some $app-input leftovers (deprecated in Joomla 5, removed in Joomla 6)
+- Cosmetic changes in invoice add
+- As usual, some bugfix
 
 1.1.2
 - Finished implementing hooks for plugins (for invoices and contracts)

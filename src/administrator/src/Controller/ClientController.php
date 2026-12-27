@@ -53,11 +53,11 @@ class ClientController extends FormController
             }
 
             // Gather inputs
-            $clientId = $app->input->post->getInt('client_id', 0);
-            $date     = $app->input->post->getString('invoicedate', '');
-            $ref      = $app->input->post->getString('reference', '');
-            $link     = $app->input->post->getString('invdata', '');
-            $file     = $app->input->files->get('invoice_file');
+            $clientId = $app->getInput()->post->getInt('client_id', 0);
+            $date     = $app->getInput()->post->getString('invoicedate', '');
+            $ref      = $app->getInput()->post->getString('reference', '');
+            $link     = $app->getInput()->post->getString('invdata', '');
+            $file     = $app->getInput()->files->get('invoice_file');
 
             // Delegate logic to the Model
             $model = $this->getModel('Client');
@@ -83,7 +83,7 @@ class ClientController extends FormController
                 throw new \Exception('Invalid CSRF Token.');
             }
 
-            $id = $app->input->post->getInt('id', 0);
+            $id = $app->getInput()->post->getInt('id', 0);
             
             if (!$id) {
                 throw new \Exception('Invalid Invoice ID.');
@@ -112,9 +112,9 @@ class ClientController extends FormController
                 throw new \Exception('Invalid CSRF Token.');
             }
 
-            $id    = $app->input->post->getInt('id', 0);
-            $field = $app->input->post->getString('field', '');
-            $value = $app->input->post->getString('value', '');
+            $id    = $app->getInput()->post->getInt('id', 0);
+            $field = $app->getInput()->post->getString('field', '');
+            $value = $app->getInput()->post->getString('value', '');
 
             // Security check: only allow specific fields
             if (!$id || !in_array($field, ['invoicedate', 'reference'])) {

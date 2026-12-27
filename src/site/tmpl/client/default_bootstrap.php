@@ -12,6 +12,7 @@
 // No direct access
 \defined('_JEXEC') or die;
 
+use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use XavierSpirlet\Component\Contractor\Administrator\Helper\ContractorHelper;
 
@@ -19,7 +20,7 @@ use XavierSpirlet\Component\Contractor\Administrator\Helper\ContractorHelper;
 $config   = ContractorHelper::getConfig();
 $warnDays = isset($config['warn_days']) ? (int) $config['warn_days'] : 30;
 if ($warnDays <= 0) {
-    $warnDays = 30; // Sécurité si la valeur est absente ou négative
+    $warnDays = 30;
 }
 $today = new \DateTime();
 $today->setTime(0, 0, 0);
@@ -34,85 +35,97 @@ $pageClass   = $this->params->get('pageclass_sfx', '');
 // Fetch custom message parameters
 $showCtMsg = $this->params->get('ctmsg', '1');
 $ctMsgText = $this->params->get('ctmsgtext', '');
-// Fallback translation if the parameter was never saved and returns the raw constant
 if ($ctMsgText === 'COM_CONTRACTOR_CTMSGTXTDEF') {
     $ctMsgText = Text::_('COM_CONTRACTOR_CTMSGTXTDEF');
 }
-
 ?>
 <div class="com-contractor-client-view mt-4 <?php echo $this->escape($pageClass); ?>">
-    <h1 class="mb-4 text-uppercase"><?php echo $this->escape($pageTitle); ?></h1>
+    <h1 class="mb-4 fw-bold"><?php echo $this->escape($pageTitle); ?></h1>
 
     <?php if (!$hasContracts && !$hasInvoices): ?>
-        <div class="alert alert-secondary shadow-none border border-dark rounded-0">
-            <h4 class="alert-heading"><span class="icon-info-circle" aria-hidden="true"></span> <?php echo Text::_('COM_CONTRACTOR_CLIENT_EMPTY_TITLE'); ?></h4>
+        <div class="alert alert-secondary shadow-sm border rounded-2">
+            <h4 class="alert-heading">
+                <span class="fas fa-circle-info me-2" aria-hidden="true"></span>
+                <?php echo Text::_('COM_CONTRACTOR_CLIENT_EMPTY_TITLE'); ?>
+            </h4>
             <p class="mb-0"><?php echo Text::_('COM_CONTRACTOR_CLIENT_EMPTY_DESC'); ?></p>
         </div>
     <?php else: ?>
         <div class="accordion" id="clientDashboardAccordion">
 
-            <?php foreach ($this->contracts as $contract):  
-                    $headingId  = 'headingContract' . $contract->id;
-                    $collapseId = 'collapseContract' . $contract->id;
-                    // Compute date alerts.
-                    if (!empty($contract->valid_thru) && $contract->valid_thru !== '0000-00-00 00:00:00') {
-                        $validDate = new \DateTime($contract->valid_thru);
-                        $validDate->setTime(0, 0, 0);
-                        
-                        $diff = $today->diff($validDate);
-                        $daysLeft = (int) $diff->format('%R%a');
-                        $dateCellClass="";
-                        $statusIcon="";
+            <?php foreach ($this->contracts as $contract):
+                $headingId     = 'headingContract' . (int) $contract->id;
+                $collapseId    = 'collapseContract' . (int) $contract->id;
+                $dateCellClass = 'bg-secondary ';
+                $statusIcon    = '';
 
-                        if ($daysLeft < 0) {
-                            $dateCellClass = 'bg-danger ';
-                            $statusIcon = '<span class="fas fa-circle-exclamation text-danger me-1" title="'.Text::_('COM_CONTRACTOR_CLIENT_EXPIRED').'"></span>';
-                        } elseif ($daysLeft <= $warnDays) {
-                            $dateCellClass = 'bg-warning ';
-                            $statusIcon = '<span class="fas fa-triangle-exclamation text-warning me-1" title="'.Text::_('COM_CONTRACTOR_CLIENT_EXPSOON').'"></span>';
-                        }
+                // Compute date alerts
+                if (!empty($contract->valid_thru) && $contract->valid_thru !== '0000-00-00 00:00:00') {
+                    $validDate = new \DateTime($contract->valid_thru);
+                    $validDate->setTime(0, 0, 0);
+
+                    $daysLeft = (int) $today->diff($validDate)->format('%R%a');
+
+                    if ($daysLeft < 0) {
+                        $dateCellClass = 'bg-danger ';
+                        $statusIcon    = '<span class="fas fa-circle-exclamation text-danger me-2" title="' . $this->escape(Text::_('COM_CONTRACTOR_CLIENT_EXPIRED')) . '" aria-hidden="true"></span>';
+                    } elseif ($daysLeft <= $warnDays) {
+                        $dateCellClass = 'bg-warning text-dark ';
+                        $statusIcon    = '<span class="fas fa-triangle-exclamation text-warning me-2" title="' . $this->escape(Text::_('COM_CONTRACTOR_CLIENT_EXPSOON')) . '" aria-hidden="true"></span>';
                     }
+                }
             ?>
 
-                <div class="accordion-item rounded-0 mb-4 border border-dark">
+                <div class="accordion-item ctr-card ctr-card-contract rounded-2 mb-4 shadow-sm overflow-hidden">
                     <h2 class="accordion-header" id="<?php echo $headingId; ?>">
-                        <button class="accordion-button collapsed rounded-0 text-dark custom-accordion-contract-bg py-2 px-2" type="button" data-bs-toggle="collapse" data-bs-target="#<?php echo $collapseId; ?>" aria-expanded="false" aria-controls="<?php echo $collapseId; ?>">
-                            
-                            <span class="fas fa-chevron-right custom-bs-chevron me-3"></span>
-                            <span class="fas fa-file-contract fa-lg me-2"></span>
-                            
-                            <strong class="text-uppercase flex-grow-1 text-start"><?php echo $this->escape($contract->name); ?></strong>
-                            
-                            <div class="d-flex align-items-center">
+                        <button class="accordion-button collapsed custom-accordion-contract-bg py-2 px-3" type="button" data-bs-toggle="collapse" data-bs-target="#<?php echo $collapseId; ?>" aria-expanded="false" aria-controls="<?php echo $collapseId; ?>">
+                            <span class="fas fa-chevron-right custom-bs-chevron me-3" aria-hidden="true"></span>
+                            <span class="fas fa-file-contract me-2" aria-hidden="true"></span>
+
+                            <strong class="flex-grow-1 text-start pe-3"><?php echo $this->escape($contract->name); ?></strong>
+
+                            <div class="d-flex align-items-center flex-wrap gap-2">
                                 <?php echo $statusIcon; ?>
-                                <span class="<?php echo $dateCellClass; ?>badge bg-secondary rounded-0 fw-normal me-2">
-                                    <?php echo Text::_('COM_CONTRACTOR_CLIENT_EXPIRES'); ?> 
-                                    <?php echo \Joomla\CMS\Factory::getDate($contract->valid_thru)->format('d/m/Y'); ?>
+                                <span class="<?php echo $dateCellClass; ?>badge rounded-1 fw-normal ctr-tabular">
+                                    <?php echo Text::_('COM_CONTRACTOR_CLIENT_EXPIRES'); ?>
+                                    <?php echo Factory::getDate($contract->valid_thru)->format('d/m/Y'); ?>
                                 </span>
-                                <span class="badge bg-dark rounded-0 fs-6 fw-normal">
+                                <span class="badge bg-dark rounded-1 fs-6 fw-semibold ctr-tabular">
                                     <?php echo number_format($contract->total_amount / 100, 2, ',', ' '); ?> €
                                 </span>
                             </div>
                         </button>
                     </h2>
+
                     <div id="<?php echo $collapseId; ?>" class="accordion-collapse collapse" aria-labelledby="<?php echo $headingId; ?>">
                         <div class="accordion-body p-0">
-                            
+
                             <?php if (!empty($contract->lines)): ?>
-                                <ul class="list-group list-group-flush">
+                                <ul class="list-group list-group-flush ctr-striped-list">
                                     <?php foreach ($contract->lines as $line): ?>
-                                        <li class="list-group-item d-flex justify-content-between align-items-center rounded-0 border-light py-1">
-                                            <span class="text-secondary">
-                                                <?php 
-                                                    $safeDesc = $this->escape($line->description);
-                                                    echo str_replace(
-                                                        ['&lt;small&gt;', '&lt;/small&gt;', '&lt;strong&gt;', '&lt;/strong&gt;', '&lt;em&gt;', '&lt;/em&gt;', '&lt;br&gt;', '&lt;br /&gt;'],
-                                                        ['<small>', '</small>', '<strong>', '</strong>', '<em>', '</em>', '<br>', '<br />'],
-                                                        $safeDesc
-                                                    ); 
-                                                ?>
+                                        <li class="list-group-item d-flex justify-content-between align-items-start gap-3 py-2 px-3">
+                                            <div class="d-flex align-items-start gap-2 text-body">
+                                                <?php if (!empty($line->icon)): ?>
+                                                    <img src="<?php echo $this->escape($line->icon); ?>"
+                                                         alt="<?php echo $this->escape($line->icon_alt ?? ''); ?>"
+                                                         width="16" height="16"
+                                                         class="ctr-item-icon flex-shrink-0 mt-1"
+                                                         loading="lazy">
+                                                <?php endif; ?>
+                                                <span>
+                                                    <?php
+                                                        $safeDesc = $this->escape($line->description);
+                                                        echo str_replace(
+                                                            ['&lt;small&gt;', '&lt;/small&gt;', '&lt;strong&gt;', '&lt;/strong&gt;', '&lt;em&gt;', '&lt;/em&gt;', '&lt;br&gt;', '&lt;br /&gt;'],
+                                                            ['<small class="text-muted">', '</small>', '<strong>', '</strong>', '<em>', '</em>', '<br>', '<br />'],
+                                                            $safeDesc
+                                                        );
+                                                    ?>
+                                                </span>
+                                            </div>
+                                            <span class="fw-semibold text-dark text-nowrap ctr-tabular">
+                                                <?php echo number_format($line->price / 100, 2, ',', ' '); ?> €
                                             </span>
-                                            <span class="fw-bold text-dark"><?php echo number_format($line->price / 100, 2, ',', ' '); ?> €</span> 
                                         </li>
                                     <?php endforeach; ?>
                                 </ul>
@@ -123,8 +136,8 @@ if ($ctMsgText === 'COM_CONTRACTOR_CTMSGTXTDEF') {
                             <?php endif; ?>
 
                             <?php if ($showCtMsg == '1' && !empty($ctMsgText)): ?>
-                                <div class="bsc-rem d-flex align-items-start py-3 px-4 bg-light border-top border-light">
-                                    <span class="fas fa-comment-dots text-secondary me-3 mt-1"></span>
+                                <div class="bsc-rem d-flex align-items-start py-2 px-3 bg-light border-top">
+                                    <span class="fas fa-circle-info text-secondary me-2 mt-1" aria-hidden="true"></span>
                                     <div class="text-secondary small flex-grow-1">
                                         <?php echo $ctMsgText; ?>
                                     </div>
@@ -136,29 +149,52 @@ if ($ctMsgText === 'COM_CONTRACTOR_CTMSGTXTDEF') {
                 </div>
             <?php endforeach; ?>
 
-            <div class="accordion-item rounded-0 mb-4 border border-dark">
+            <div class="accordion-item ctr-card ctr-card-invoice rounded-2 mb-4 shadow-sm overflow-hidden">
                 <h2 class="accordion-header" id="headingInvoices">
-                    <button class="accordion-button collapsed rounded-0 text-dark custom-accordion-invoice-bg py-2 px-2" type="button" data-bs-toggle="collapse" data-bs-target="#collapseInvoices" aria-expanded="false" aria-controls="collapseInvoices">
-                        <span class="fas fa-chevron-right custom-bs-chevron me-3"></span>
-                        <span class="fas fa-file-pdf fa-lg me-2" aria-hidden="true"></span>
-                        <strong class="text-uppercase flex-grow-1 text-start"><?php echo Text::_('COM_CONTRACTOR_CLIENT_INVOICES_TITLE'); ?></strong>
-                        <span class="badge bg-secondary rounded-0 fw-normal me-2"><?php echo count($this->invoices)." ".Text::_('COM_CONTRACTOR_CLIENT_INVOICES_TITLE'); ?></span>
+                    <button class="accordion-button collapsed custom-accordion-invoice-bg py-2 px-3" type="button" data-bs-toggle="collapse" data-bs-target="#collapseInvoices" aria-expanded="false" aria-controls="collapseInvoices">
+                        <span class="fas fa-chevron-right custom-bs-chevron me-3" aria-hidden="true"></span>
+                        <span class="fas fa-file-pdf me-2" aria-hidden="true"></span>
+                        <strong class="flex-grow-1 text-start"><?php echo Text::_('COM_CONTRACTOR_CLIENT_INVOICES_TITLE'); ?></strong>
+                        <span class="badge bg-dark bg-opacity-75 rounded-1 fw-normal">
+                            <?php echo count($this->invoices) . ' ' . Text::_('COM_CONTRACTOR_CLIENT_INVOICES_TITLE'); ?>
+                        </span>
                     </button>
                 </h2>
+
                 <div id="collapseInvoices" class="accordion-collapse collapse" aria-labelledby="headingInvoices">
-                    <div class="accordion-body p-2">
+                    <div class="accordion-body p-0">
                         <?php if ($hasInvoices): ?>
-                            <ul class="list-group list-group-flush">
+                            <ul class="list-group list-group-flush ctr-striped-list">
                                 <?php foreach ($this->invoices as $invoice): ?>
-                                    <li class="list-group-item d-flex rounded-0 border-light py-1 px-2">
-                                        <span class="text-secondary pe-5"><?php echo $this->escape($invoice->invoicedate); ?></span>
-                                        <a class="text-dark text-decoration-none" href="<?php echo $this->escape($invoice->invdata); ?>" target="_blank"><?php echo $this->escape($invoice->reference); ?> 
-                                        <span class="text-uppercase" style="font-size: 75%;">(<?php echo Text::_('COM_CONTRACTOR_CLIENT_DL'); ?>)</span></a>
+                                    <li class="list-group-item d-flex align-items-center gap-3 py-2 px-3">
+                                        <span class="text-muted small flex-shrink-0 ctr-tabular ctr-invoice-date">
+                                            <?php echo $this->escape($invoice->invoicedate); ?>
+                                        </span>
+
+                                        <div class="d-flex align-items-start gap-2 flex-grow-1 min-w-0">
+                                            <?php if (!empty($invoice->icon)): ?>
+                                                <img src="<?php echo $this->escape($invoice->icon); ?>"
+                                                     alt="<?php echo $this->escape($invoice->icon_alt ?? ''); ?>"
+                                                     width="16" height="16"
+                                                     class="ctr-item-icon flex-shrink-0 mt-1"
+                                                     loading="lazy">
+                                            <?php endif; ?>
+                                            <a class="text-dark text-decoration-none fw-medium ctr-invoice-link" href="<?php echo $this->escape($invoice->invdata); ?>" target="_blank" rel="noopener">
+                                                <?php echo $this->escape($invoice->reference); ?>
+                                            </a>
+                                        </div>
+
+                                        <a class="btn btn-sm btn-outline-secondary flex-shrink-0 text-nowrap" href="<?php echo $this->escape($invoice->invdata); ?>" target="_blank" rel="noopener">
+                                            <span class="fas fa-download me-1" aria-hidden="true"></span>
+                                            <span class="d-none d-sm-inline"><?php echo Text::_('COM_CONTRACTOR_CLIENT_DL'); ?></span>
+                                        </a>
                                     </li>
                                 <?php endforeach; ?>
                             </ul>
                         <?php else: ?>
-                            <p class="text-muted fst-italic mb-0 small"><?php echo Text::_('COM_CONTRACTOR_CLIENT_NO_INVOICES'); ?></p>
+                            <div class="p-3">
+                                <p class="text-muted fst-italic mb-0 small"><?php echo Text::_('COM_CONTRACTOR_CLIENT_NO_INVOICES'); ?></p>
+                            </div>
                         <?php endif; ?>
                     </div>
                 </div>
@@ -167,9 +203,3 @@ if ($ctMsgText === 'COM_CONTRACTOR_CTMSGTXTDEF') {
         </div>
     <?php endif; ?>
 </div>
-<style>
-    span {
-        --warning-rgb: 242, 125, 0;
-        --danger-rgb: 197, 40, 39;
-    }
-</style>

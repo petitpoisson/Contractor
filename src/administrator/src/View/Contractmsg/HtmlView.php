@@ -25,8 +25,8 @@ class HtmlView extends BaseHtmlView
     public function display($tpl = null): void
     {
         $app = Factory::getApplication();
-        $id  = $app->input->getInt('id', 0);
-        $this->returnCtx = $app->input->getString('return', 'contracts');
+        $id  = $app->getInput()->getInt('id', 0);
+        $this->returnCtx = $app->getInput()->getString('return', 'contracts');
 
         // ACL security
         $app  = Factory::getApplication();

@@ -128,6 +128,16 @@ class ClientModel extends BaseDatabaseModel
         $db->setQuery($queryInvoices);
         $invoices = $db->loadObjectList();
 
+        // --- HOOK : onContractorClientGetInvoices ---
+        PluginHelper::importPlugin('contractor');
+        $event = new Event('onContractorClientGetInvoices', [
+            'clientId' => $clientId,
+            'invoices' => $invoices
+        ]);
+        $event = Factory::getApplication()->getDispatcher()->dispatch('onContractorClientGetInvoices', $event);
+        $invoices = $event->getArgument('invoices');
+        // --------------------------------------------
+        
         return $invoices;
     }
 }

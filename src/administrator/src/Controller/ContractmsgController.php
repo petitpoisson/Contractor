@@ -29,8 +29,8 @@ class ContractmsgController extends BaseController
     {
         $this->checkToken();
         $app    = Factory::getApplication();
-        $return = $app->input->getString('return', 'contracts');
-        $id     = $app->input->getInt('id', 0);
+        $return = $app->getInput()->getString('return', 'contracts');
+        $id     = $app->getInput()->getInt('id', 0);
 
         if ($return === 'contract' && $id > 0) {
             $url = 'index.php?option=com_contractor&view=contract&layout=edit&id=' . $id;
@@ -59,22 +59,22 @@ class ContractmsgController extends BaseController
         $this->checkToken();
         $app = Factory::getApplication();
         
-        $id           = $app->input->getInt('id', 0);
-        $returnCtx    = $app->input->getString('return', 'contracts');
-        $mailFrom     = $app->input->getString('mail_from', '');
-        $mailFromname = $app->input->getString('mail_from_name', '');
-        $mailReply    = $app->input->getString('mail_replyto', '');
-        $mailSubj     = $app->input->getString('mail_subject', '');
-        $mailSource   = $app->input->get('mail_source', '', 'raw');
+        $id           = $app->getInput()->getInt('id', 0);
+        $returnCtx    = $app->getInput()->getString('return', 'contracts');
+        $mailFrom     = $app->getInput()->getString('mail_from', '');
+        $mailFromname = $app->getInput()->getString('mail_from_name', '');
+        $mailReply    = $app->getInput()->getString('mail_replyto', '');
+        $mailSubj     = $app->getInput()->getString('mail_subject', '');
+        $mailSource   = $app->getInput()->get('mail_source', '', 'raw');
 
         // Configuration selon le type d'envoi
         if ($isTest) {
-            $mailTo = $app->input->getString('test_email', '');
+            $mailTo = $app->getInput()->getString('test_email', '');
             $mailSubj = '[TEST] ' . $mailSubj;
             // On reste sur la même page après un test
             $url = 'index.php?option=com_contractor&view=contractmsg&id=' . $id . '&return=' . $returnCtx;
         } else {
-            $mailTo = $app->input->getString('mail_to', '');
+            $mailTo = $app->getInput()->getString('mail_to', '');
             // On redirige vers la liste ou le contrat après un envoi réel
             $url = ($returnCtx === 'contract' && $id > 0) 
                 ? 'index.php?option=com_contractor&view=contract&layout=edit&id=' . $id 

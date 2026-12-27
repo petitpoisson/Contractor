@@ -68,6 +68,7 @@ class ClientModel extends AdminModel
         $tags = isset($data['tag_id']) ? $data['tag_id'] : [];
         unset($data['tag_id']);
 
+        \Joomla\CMS\Plugin\PluginHelper::importPlugin('contractor');
         $result = parent::save($data);
         $userId = \Joomla\CMS\Factory::getApplication()->getIdentity()->id;
 
@@ -139,6 +140,9 @@ class ClientModel extends AdminModel
 
         // Note: Pivot table '#__ctr_client_tags' is handled by SQL ON DELETE CASCADE, no need to manually delete here.
 
+        // Import contractor plugins so onContentAfterDelete is triggered
+        \Joomla\CMS\Plugin\PluginHelper::importPlugin('contractor');
+
         // Proceed with standard Joomla deletion
         $result = parent::delete($pks);
 
@@ -193,7 +197,7 @@ class ClientModel extends AdminModel
      * @param string $date     The invoice date
      * @param string $ref      The invoice reference
      * @param string $link     An optional external link
-     * @param array  $file     The uploaded file array from $app->input->files
+     * @param array  $file     The uploaded file array from $app->getInput()->files
      * * @return \stdClass The inserted invoice object
      * @throws \Exception
      */

@@ -89,7 +89,7 @@
             <option value="0">JNO</option>
             <option value="1">JYES</option>
         </field>
-        <field name="front_color1" type="color" label="COM_CONTRACTOR_CONFIGURATION_COLC" default="#c7d1e1" />
-        <field name="front_color2" type="color" label="COM_CONTRACTOR_CONFIGURATION_COLI" default="#c7d8a9" />
+        <field name="front_color1" type="color" label="COM_CONTRACTOR_CONFIGURATION_COLC" default="#132f53" />
+        <field name="front_color2" type="color" label="COM_CONTRACTOR_CONFIGURATION_COLI" default="#457d54" />
     </fieldset>
 </form>

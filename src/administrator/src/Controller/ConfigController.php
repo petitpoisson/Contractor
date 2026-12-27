@@ -99,12 +99,12 @@ class ConfigController extends FormController
             $this->checkToken('request');
             
             // Retrieve dynamic parameters
-            $host   = $app->input->getString('host', '');
-            $port   = $app->input->getInt('port', 25);
-            $secure = $app->input->getString('secure', 'none');
-            $auth   = $app->input->getString('auth', 'login');
-            $user   = $app->input->getString('user', '');
-            $pass   = $app->input->getString('pass', '', 'raw');
+            $host   = $app->getInput()->getString('host', '');
+            $port   = $app->getInput()->getInt('port', 25);
+            $secure = $app->getInput()->getString('secure', 'none');
+            $auth   = $app->getInput()->getString('auth', 'login');
+            $user   = $app->getInput()->getString('user', '');
+            $pass   = $app->getInput()->getString('pass', '', 'raw');
 
             // Instantiate Joomla Mailer
             $mailer = \Joomla\CMS\Factory::getMailer();

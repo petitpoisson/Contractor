@@ -81,7 +81,7 @@ class ContractsController extends AdminController
     public function email()
     {
         $app = \Joomla\CMS\Factory::getApplication();
-        $cids = $app->input->get('cid', [], 'array');
+        $cids = $app->getInput()->get('cid', [], 'array');
 
         if (count($cids) !== 1) {
             $app->enqueueMessage(\Joomla\CMS\Language\Text::_('COM_CONTRACTOR_SELECT_EXACTLY_ONE_CONTRACT'), 'warning');
