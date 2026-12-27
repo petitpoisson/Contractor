@@ -86,8 +86,8 @@ class Dispatcher extends AbstractModuleDispatcher
 
         $config['font_framework'] = $config['font_framework'] ?? '0';
         $config['front_loadfw']   = $config['front_loadfw'] ?? '0';
-        $config['front_color1']   = $config['front_color1'] ?? '#c7d1e1';
-        $config['front_color2']   = $config['front_color2'] ?? '#c7d8a9';
+        $config['front_color1']   = $config['front_color1'] ?? '#132f53';
+        $config['front_color2']   = $config['front_color2'] ?? '#457d54';
 
         $color1Dark = $this->adjustBrightness($config['front_color1'], -30);
         $color2Dark = $this->adjustBrightness($config['front_color2'], -30);
