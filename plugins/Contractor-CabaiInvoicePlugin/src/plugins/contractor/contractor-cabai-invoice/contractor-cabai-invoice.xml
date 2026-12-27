@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="plugin" group="contractor" method="upgrade">
+    <name>PLG_CONTRACTOR_CCI</name>
+    <author>Xavier Spirlet</author>
+    <authorEmail>info@petitpoisson.be</authorEmail>
+    <authorUrl>https://www.petitpoisson.be</authorUrl>
+    <creationDate>December 2026</creationDate>
+    <license>GNU/GPL Version 3 or later - https://www.gnu.org/licenses/gpl-3.0.html</license>
+    <version>1.1.1</version>
+    <description>PLG_CONTRACTOR_CCI_DESC</description>
+    <scriptfile>script.php</scriptfile>
+
+    <namespace path="src">XavierSpirlet\Plugin\Contractor\ContractorCabaiInvoice</namespace>
+    
+    <files>
+        <folder plugin="contractor-cabai-invoice">services</folder>
+        <folder>src</folder>
+        <folder>forms</folder>
+        <folder>language</folder>
+    </files>
+    <media destination="plg_contractor_contractor-cabai-invoice" folder="media">
+        <folder>images</folder>
+    </media>
+</extension>

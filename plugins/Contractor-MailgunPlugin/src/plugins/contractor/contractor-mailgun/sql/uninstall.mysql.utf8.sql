@@ -1,0 +1,1 @@
+DROP TABLE IF EXISTS `#__ctr_contract_mailgun`;

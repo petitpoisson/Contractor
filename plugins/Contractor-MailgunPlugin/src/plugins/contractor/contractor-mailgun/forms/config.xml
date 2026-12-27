@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form>
+    <fieldset name="ContractorMailgun" label="PLG_CONTRACTOR_MG_TAB_LABEL">
+        <field 
+            name="mg_api_note" 
+            type="note" 
+            class="alert alert-info my-2 w-100" 
+            label="PLG_CONTRACTOR_MG_API_NOTE_LBL" 
+            description="PLG_CONTRACTOR_MG_API_NOTE_DESC" 
+        />
+
+        <field 
+            name="mg_api_key" 
+            type="password" 
+            label="PLG_CONTRACTOR_MG_API_KEY_LBL" 
+            description="PLG_CONTRACTOR_MG_API_KEY_DESC" 
+            maxlength="255" 
+        />
+        <field 
+            name="mg_default_cost" 
+            type="number" 
+            step="0.0001"
+            label="PLG_CONTRACTOR_MG_DEFAULT_COST_LBL" 
+            description="PLG_CONTRACTOR_MG_DEFAULT_COST_DESC" 
+            default="0.0020"
+        />
+    </fieldset>
+</form>

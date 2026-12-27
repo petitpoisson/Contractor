@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="plugin" group="contractor" method="upgrade">
+    <name>PLG_CONTRACTOR_MG</name>
+    <author>Xavier Spirlet</author>
+    <authorEmail>info@petitpoisson.be</authorEmail>
+    <authorUrl>https://www.petitpoisson.be</authorUrl>
+    <creationDate>November 2026</creationDate>
+    <license>GNU/GPL Version 3 or later - https://www.gnu.org/licenses/gpl-3.0.html</license>
+    <version>1.1.0</version>
+    <description>PLG_CONTRACTOR_MG_DESC</description>
+    <scriptfile>script.php</scriptfile>
+
+    <namespace path="src">XavierSpirlet\Plugin\Contractor\ContractorMailgun</namespace>
+    
+    <install>
+        <sql>
+            <file driver="mysql" charset="utf8">sql/install.mysql.utf8.sql</file>
+        </sql>
+    </install>
+    
+    <uninstall>
+        <sql>
+            <file driver="mysql" charset="utf8">sql/uninstall.mysql.utf8.sql</file>
+        </sql>
+    </uninstall>
+    
+    <update>
+        <sql>
+            <file driver="mysql" charset="utf8">sql/install.mysql.utf8.sql</file>
+        </sql>
+    </update>
+
+    <files>
+        <folder plugin="contractor-mailgun">services</folder>
+        <folder>src</folder>
+        <folder>forms</folder>
+        <folder>language</folder>
+        <folder>sql</folder>
+    </files>
+    <media destination="plg_contractor_contractor-mailgun" folder="media">
+        <folder>images</folder>
+    </media>
+</extension>

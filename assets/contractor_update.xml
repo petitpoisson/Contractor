@@ -5,15 +5,15 @@
         <description>contractor component by Petitpoisson (Xavier Spirlet)</description>
         <element>com_contractor</element>
         <type>component</type>
-        <version>1.1.2</version>
+        <version>1.1.3</version>
         <infourl title="Contractor component">http://www.petitpoisson.be</infourl>
         <downloads>
-            <downloadurl type="full" format="zip">https://f001.backblazeb2.com/file/extupdates/pkg_contractor-1.1.2.zip</downloadurl>
+            <downloadurl type="full" format="zip">https://f001.backblazeb2.com/file/extupdates/pkg_contractor-1.1.3.zip</downloadurl>
         </downloads>
         <tags>
             <tag>stable</tag>
         </tags>
-        <sha256>55d07cf34f02fbcbac70691365b93e90d2a953321637d081d764503b7ad7078d</sha256>
+        <sha256>c383a9254f417b8237f18cc92246985223601ba64bed90bb6f4dada17a51d81e</sha256>
         <maintainer>Xavier Spirlet</maintainer>
         <maintainerurl>https://www.petitpoisson.be/</maintainerurl>
         <section>Updates</section>

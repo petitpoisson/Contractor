@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form>
+    <fieldset name="cabai_invoice" label="PLG_CONTRACTOR_CCI_TAB_LABEL">
+        <field 
+            name="cci_note" 
+            type="note" 
+            class="alert alert-info my-2 w-100" 
+            label="PLG_CONTRACTOR_CCI_API_NOTE_LBL" 
+            description="PLG_CONTRACTOR_CCI_API_NOTE_DESC" 
+        />
+        <field 
+            name="cabai_api_key" 
+            type="password" 
+            label="PLG_CONTRACTOR_CCI_API_KEY_LBL" 
+            maxlength="255" 
+        />
+    </fieldset>
+</form>
